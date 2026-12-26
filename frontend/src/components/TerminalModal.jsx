@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { sounds } from "../utils/soundEffects";
 
-export default function TerminalModal({ profile, projects, skills }) {
+export default function TerminalModal({ profile, projects, skills, onOpenResume }) {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [history, setHistory] = useState([
@@ -60,14 +60,48 @@ export default function TerminalModal({ profile, projects, skills }) {
           text: `AVAILABLE COMMANDS:
   help        - Show this manual
   about       - Summary and developer profile
+  hire        - Availability, target roles & quick contact
+  stack       - Grouped tech stack overview
   skills      - List core technical proficiencies
   projects    - Show developed platforms and apps
+  resume      - Open printable ATS resume
   contact     - Reach out via Email, Phone, LinkedIn
-  spiderman   - Spider-Man Easter Egg trigger
-  matrix      - Toggle Cyber Matrix Digital Rain
   clear       - Wipe terminal screen
   exit        - Close this terminal session`,
         });
+        break;
+
+      case "hire":
+      case "availability":
+        newEntries.push({
+          type: "cyber",
+          text: `CANDIDATE STATUS: OPEN TO OPPORTUNITIES
+  Target Roles : Fullstack Developer / Python Web Developer / Intern
+  Location     : ${profile?.location || "Ramapuram, Tamil Nadu"} (Open to Relocation / Remote)
+  Education    : B.E. CSE (8.33 CGPA, Expected 2027)
+  Email        : ${profile?.email || "sanjaikumar1135@gmail.com"}
+  Phone        : ${profile?.phone || "+91 8015501005"}`,
+        });
+        break;
+
+      case "stack":
+        newEntries.push({
+          type: "out",
+          text: `TECH STACK SUMMARY:
+  Frontend  : React.js, JavaScript (ES6+), HTML5, CSS3, Tailwind CSS
+  Backend   : Python, Django, Django REST Framework
+  Database  : MySQL, SQLite
+  Tools     : Git, GitHub, VS Code, Vite`,
+        });
+        break;
+
+      case "resume":
+      case "cv":
+        if (onOpenResume) {
+          setIsOpen(false);
+          onOpenResume();
+        }
+        newEntries.push({ type: "cyber", text: "Opening ATS-friendly Resume preview..." });
         break;
 
       case "about":
@@ -181,8 +215,8 @@ ${profile?.summary || "Aspiring web developer specialized in Python, JavaScript,
         whileTap={{ scale: 0.95 }}
         style={{
           position: "fixed",
-          bottom: "clamp(16px, 3vw, 24px)",
-          right: "clamp(16px, 3vw, 24px)",
+          bottom: "calc(clamp(14px, 3vw, 24px) + var(--sab, 0px))",
+          right: "calc(clamp(14px, 3vw, 24px) + var(--sar, 0px))",
           zIndex: 9980,
           display: "flex",
           alignItems: "center",
@@ -247,7 +281,7 @@ ${profile?.summary || "Aspiring web developer specialized in Python, JavaScript,
               style={{
                 width: "100%",
                 maxWidth: "720px",
-                height: "clamp(350px, 75vh, 480px)",
+                height: "clamp(300px, 75dvh, 500px)",
                 background: "rgba(5, 9, 15, 0.96)",
                 border: "1px solid rgba(0, 243, 255, 0.35)",
                 borderRadius: "14px",

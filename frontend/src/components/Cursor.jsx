@@ -9,6 +9,10 @@ const Cursor = () => {
   const rafRef = useRef(null);
 
   useEffect(() => {
+    // Touch screen check: do not run cursor loop on mobile/tablet devices
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    document.body.classList.add("custom-cursor-active");
+
     const move = (e) => {
       pos.current = { x: e.clientX, y: e.clientY };
       if (dotRef.current) {
@@ -16,7 +20,7 @@ const Cursor = () => {
         dotRef.current.style.top = `${e.clientY}px`;
       }
     };
-    window.addEventListener("mousemove", move);
+    window.addEventListener("mousemove", move, { passive: true });
 
     const animate = () => {
       trail.current.x += (pos.current.x - trail.current.x) * 0.12;
@@ -42,6 +46,7 @@ const Cursor = () => {
     observer.observe(document.body, { childList: true, subtree: true });
 
     return () => {
+      document.body.classList.remove("custom-cursor-active");
       window.removeEventListener("mousemove", move);
       cancelAnimationFrame(rafRef.current);
       observer.disconnect();

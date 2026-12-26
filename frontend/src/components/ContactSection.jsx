@@ -1,16 +1,31 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
 import SectionTitle from "./SectionTitle";
 import { sounds } from "../utils/soundEffects";
+import {
+  contactLeftVariants,
+  contactRightVariants,
+  contactRowVariants,
+  VIEWPORT_ONCE,
+} from "../utils/animations";
 
-const API_BASE = "http://127.0.0.1:8000/api";
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api";
 
 export default function ContactSection({ profile }) {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [status, setStatus]     = useState("idle"); // idle | sending | success | error
   const [statusMsg, setStatusMsg] = useState("");
   const [focusedField, setFocusedField] = useState(null);
+  const [copiedLabel, setCopiedLabel] = useState(null);
+
+  const handleCopy = (label, text) => {
+    navigator.clipboard?.writeText(text);
+    sounds.playClick?.();
+    setCopiedLabel(label);
+    setTimeout(() => setCopiedLabel(null), 1800);
+  };
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -59,12 +74,12 @@ export default function ContactSection({ profile }) {
 
   const inputBase = {
     width: "100%",
-    padding: "14px 16px",
+    padding: "12px 14px",
     background: "rgba(255,255,255,0.04)",
     borderRadius: "10px",
     color: "white",
     outline: "none",
-    fontSize: "0.95rem",
+    fontSize: "16px",
     transition: "border-color 0.25s, box-shadow 0.25s, background 0.25s",
     boxSizing: "border-box",
     fontFamily: "inherit",
@@ -119,25 +134,16 @@ export default function ContactSection({ profile }) {
   ];
 
   return (
-    <section
-      id="contact"
-      style={{
-        position: "relative",
-        zIndex: 1,
-        padding: "clamp(70px, 10vw, 120px) clamp(16px, 4vw, 24px) 80px",
-        maxWidth: "1100px",
-        margin: "0 auto",
-      }}
-    >
-      <SectionTitle number="04" title="Contact Me" subtitle="Send a Message Directly" />
+    <section id="contact" className="portfolio-section">
+      <SectionTitle number="05" title="Contact Me" subtitle="Send a Message Directly" />
 
       <div className="responsive-contact-grid">
         {/* ── Left: Info Panel ─────────────────────────────── */}
         <motion.div
-          initial={{ opacity: 0, x: -50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
+          variants={contactLeftVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT_ONCE}
           style={{ display: "flex", flexDirection: "column", gap: "20px" }}
         >
           {/* Main Card */}
@@ -192,8 +198,8 @@ export default function ContactSection({ profile }) {
               style={{
                 color: "rgba(255,255,255,0.6)",
                 fontSize: "0.9rem",
-                lineHeight: 1.75,
-                marginBottom: "28px",
+                lineHeight: 1.7,
+                marginBottom: "18px",
               }}
             >
               Fill the form — your message goes straight to my Gmail inbox. 
@@ -202,12 +208,16 @@ export default function ContactSection({ profile }) {
 
             {/* Contact info rows */}
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-              {contactCards.map(({ icon, label, value, href, cyan }) => (
+              {contactCards.map(({ icon, label, value, href, cyan }, i) => (
                 <motion.div
                   key={label}
+                  variants={contactRowVariants}
+                  custom={i}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={VIEWPORT_ONCE}
                   style={{ display: "flex", alignItems: "center", gap: "14px" }}
-                  whileHover={{ x: 4 }}
-                  transition={{ duration: 0.2 }}
+                  whileHover={{ x: 6, transition: { duration: 0.2 } }}
                 >
                   <div
                     style={{
@@ -225,7 +235,7 @@ export default function ContactSection({ profile }) {
                   >
                     {icon}
                   </div>
-                  <div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
                     <div
                       style={{
                         fontSize: "0.67rem",
@@ -258,6 +268,25 @@ export default function ContactSection({ profile }) {
                       </span>
                     )}
                   </div>
+                  {(label === "Email" || label === "Phone") && (
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(label, value)}
+                      style={{
+                        background: copiedLabel === label ? "rgba(16, 185, 129, 0.2)" : "rgba(255,255,255,0.06)",
+                        border: copiedLabel === label ? "1px solid #10b981" : "1px solid rgba(255,255,255,0.14)",
+                        color: copiedLabel === label ? "#10b981" : "rgba(255,255,255,0.7)",
+                        fontSize: "0.68rem",
+                        fontWeight: 700,
+                        padding: "4px 10px",
+                        borderRadius: "6px",
+                        cursor: "pointer",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {copiedLabel === label ? "Copied!" : "Copy"}
+                    </button>
+                  )}
                 </motion.div>
               ))}
             </div>
@@ -266,10 +295,10 @@ export default function ContactSection({ profile }) {
 
         {/* ── Right: Contact Form ───────────────────────────── */}
         <motion.div
-          initial={{ opacity: 0, x: 50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
+          variants={contactRightVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT_ONCE}
         >
           <form
             onSubmit={handleSubmit}
@@ -277,11 +306,11 @@ export default function ContactSection({ profile }) {
               background: "rgba(3, 7, 18, 0.78)",
               border: "1px solid rgba(0, 243, 255, 0.2)",
               borderRadius: "18px",
-              padding: "clamp(20px, 4vw, 36px)",
+              padding: "clamp(18px, 4vw, 32px)",
               backdropFilter: "blur(14px)",
               display: "flex",
               flexDirection: "column",
-              gap: "20px",
+              gap: "16px",
             }}
           >
             <div style={{ marginBottom: "4px" }}>

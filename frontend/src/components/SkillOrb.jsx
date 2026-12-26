@@ -1,14 +1,15 @@
 import React from "react";
 import { motion } from "framer-motion";
+import { skillOrbVariants, VIEWPORT_ONCE } from "../utils/animations";
 
 const categoryColors = {
-  Frontend: "#00f3ff",
-  Backend: "#bc13fe",
-  Database: "#f59e0b",
-  Tools: "#10b981",
-  Language: "#ef4444",
+  Frontend:  "#00f3ff",
+  Backend:   "#bc13fe",
+  Database:  "#f59e0b",
+  Tools:     "#10b981",
+  Language:  "#ef4444",
   Framework: "#6366f1",
-  default: "#ffffff",
+  default:   "#ffffff",
 };
 
 const SkillOrb = ({ skill, index }) => {
@@ -18,11 +19,18 @@ const SkillOrb = ({ skill, index }) => {
     <motion.div
       className="skill-orb"
       style={{ "--orb-color": color }}
-      initial={{ opacity: 0, scale: 0.6, y: 30 }}
-      whileInView={{ opacity: 1, scale: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ delay: index * 0.04, duration: 0.5, ease: [0.215, 0.61, 0.355, 1] }}
-      whileHover={{ scale: 1.08, y: -6 }}
+      variants={skillOrbVariants}
+      custom={index}
+      initial="hidden"
+      whileInView="visible"
+      viewport={VIEWPORT_ONCE}
+      whileHover={{
+        scale: 1.1,
+        y: -8,
+        rotate: 2,
+        transition: { duration: 0.22, ease: [0.34, 1.56, 0.64, 1] },
+      }}
+      whileTap={{ scale: 0.95 }}
     >
       <div className="skill-orb-inner">
         <span className="skill-orb-name">{skill.name}</span>

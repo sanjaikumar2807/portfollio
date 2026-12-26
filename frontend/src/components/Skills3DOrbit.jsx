@@ -1,4 +1,4 @@
-import React, { useRef, useMemo } from "react";
+import React, { useRef, useMemo, useState, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Float, Html } from "@react-three/drei";
 
@@ -30,9 +30,9 @@ function OrbitNode({ item, index, total }) {
   return (
     <group ref={groupRef}>
       <Float speed={2} rotationIntensity={0.5} floatIntensity={0.8}>
-        {/* Central glowing core mesh */}
+        {/* Central glowing core mesh — reduced 16,16→10,10 for fewer GPU triangles */}
         <mesh>
-          <sphereGeometry args={[0.16, 16, 16]} />
+          <sphereGeometry args={[0.16, 10, 10]} />
           <meshStandardMaterial
             color={item.color}
             emissive={item.color}
@@ -86,18 +86,32 @@ function OrbitRings() {
 }
 
 export default function Skills3DOrbit() {
+  const containerRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  // Pause Canvas rendering when out of viewport — biggest GPU saving
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { rootMargin: "100px", threshold: 0 }
+    );
+    if (containerRef.current) observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
+      ref={containerRef}
       style={{
         width: "100%",
-        height: "clamp(280px, 48vw, 440px)",
+        height: "clamp(240px, 45vw, 420px)",
         position: "relative",
         borderRadius: "16px",
         overflow: "hidden",
         background: "radial-gradient(circle at center, rgba(0, 243, 255, 0.08) 0%, rgba(3, 5, 7, 0.95) 75%)",
         border: "1px solid rgba(0, 243, 255, 0.2)",
         boxShadow: "inset 0 0 40px rgba(0, 243, 255, 0.05)",
-        marginBottom: "48px",
+        marginBottom: "clamp(24px, 4vw, 40px)",
         touchAction: "pan-y",
       }}
     >
@@ -121,14 +135,19 @@ export default function Skills3DOrbit() {
         </p>
       </div>
 
-      <Canvas camera={{ position: [0, 2.2, 5.5], fov: 50 }}>
+      <Canvas
+        camera={{ position: [0, 2.2, 5.5], fov: 50 }}
+        dpr={[1, 1.2]}  /* Reduced 1.5→1.2 — fewer pixels on HiDPI */
+        gl={{ powerPreference: "high-performance", antialias: false }}
+        frameloop={isVisible ? "always" : "never"}  /* Pause GPU when out of view */
+      >
         <ambientLight intensity={0.8} />
         <pointLight position={[10, 10, 10]} intensity={1.5} color="#00f3ff" />
         <pointLight position={[-10, -10, -10]} intensity={1.2} color="#ff1e56" />
 
-        {/* Central Pulsing Sphere */}
+        {/* Central Pulsing Sphere — reduced 32,32→16,16 (4x fewer triangles) */}
         <mesh>
-          <sphereGeometry args={[0.5, 32, 32]} />
+          <sphereGeometry args={[0.5, 16, 16]} />
           <meshStandardMaterial
             color="#00f3ff"
             emissive="#0066cc"

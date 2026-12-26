@@ -3,13 +3,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import { sounds } from "../utils/soundEffects";
 
 const links = [
-  { label: "About",    id: "about",    icon: "👤" },
-  { label: "Skills",   id: "skills",   icon: "⚡" },
-  { label: "Projects", id: "projects", icon: "🚀" },
-  { label: "Contact",  id: "contact",  icon: "📬" },
+  { label: "About",      id: "about",      icon: "👤" },
+  { label: "Impact",     id: "highlights", icon: "🏆" },
+  { label: "Skills",     id: "skills",     icon: "⚡" },
+  { label: "Projects",   id: "projects",   icon: "🚀" },
+  { label: "Contact",    id: "contact",    icon: "📬" },
 ];
 
-const NavBar = ({ name, onOpenResume }) => {
+const NavBar = ({ name, onOpenResume, recruiterMode = false, onToggleRecruiterMode }) => {
   const [scrolled, setScrolled]           = useState(false);
   const [isMuted, setIsMuted]             = useState(sounds.isMuted());
   const [activeSection, setActiveSection] = useState("");
@@ -76,8 +77,10 @@ const NavBar = ({ name, onOpenResume }) => {
           left: 0,
           right: 0,
           zIndex: 100,
-          padding: "0 clamp(16px, 4vw, 36px)",
-          height: "64px",
+          paddingTop: "var(--sat, 0px)",
+          paddingLeft: "clamp(16px, 4vw, 36px)",
+          paddingRight: "clamp(16px, 4vw, 36px)",
+          height: "calc(64px + var(--sat, 0px))",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -170,6 +173,36 @@ const NavBar = ({ name, onOpenResume }) => {
           })}
 
           <div style={{ width: "1px", height: "22px", background: "rgba(255,255,255,0.12)", margin: "0 8px" }} />
+
+          {/* Recruiter Quick-View Toggle */}
+          {onToggleRecruiterMode && (
+            <motion.button
+              onClick={() => { sounds.playClick(); onToggleRecruiterMode(); }}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              title="Toggle clean, distraction-free Recruiter Quick-View"
+              style={{
+                background: recruiterMode ? "rgba(16, 185, 129, 0.2)" : "rgba(255, 255, 255, 0.05)",
+                border: recruiterMode ? "1px solid #10b981" : "1px solid rgba(255, 255, 255, 0.16)",
+                borderRadius: "7px",
+                padding: "6px 12px",
+                color: recruiterMode ? "#10b981" : "rgba(255,255,255,0.8)",
+                fontSize: "0.7rem",
+                fontWeight: 700,
+                letterSpacing: "0.1em",
+                textTransform: "uppercase",
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+                outline: "none",
+                marginRight: "4px",
+              }}
+            >
+              <span>{recruiterMode ? "✓" : "⚡"}</span>
+              <span>Recruiter Mode</span>
+            </motion.button>
+          )}
 
           {/* CV Preview Button */}
           <motion.button
@@ -304,7 +337,7 @@ const NavBar = ({ name, onOpenResume }) => {
             transition={{ duration: 0.3, ease: "easeInOut" }}
             style={{
               position: "fixed",
-              top: "64px",
+              top: "calc(64px + var(--sat, 0px))",
               left: 0,
               right: 0,
               zIndex: 99,
@@ -351,6 +384,37 @@ const NavBar = ({ name, onOpenResume }) => {
               );
             })}
 
+            {/* Mobile Recruiter Mode Toggle */}
+            {onToggleRecruiterMode && (
+              <motion.button
+                onClick={() => {
+                  sounds.playClick();
+                  setMobileMenuOpen(false);
+                  onToggleRecruiterMode();
+                }}
+                whileTap={{ scale: 0.98 }}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "10px",
+                  padding: "12px 18px",
+                  borderRadius: "10px",
+                  background: recruiterMode ? "rgba(16, 185, 129, 0.18)" : "rgba(255,255,255,0.04)",
+                  border: recruiterMode ? "1px solid #10b981" : "1px solid rgba(255,255,255,0.14)",
+                  color: recruiterMode ? "#10b981" : "white",
+                  fontWeight: 700,
+                  fontSize: "0.85rem",
+                  letterSpacing: "0.12em",
+                  textTransform: "uppercase",
+                  cursor: "pointer",
+                }}
+              >
+                <span>{recruiterMode ? "✓" : "⚡"}</span>
+                <span>{recruiterMode ? "Recruiter Mode: ON" : "Enable Recruiter Mode"}</span>
+              </motion.button>
+            )}
+
             {/* Mobile CV Button */}
             <motion.button
               onClick={() => {
@@ -378,7 +442,7 @@ const NavBar = ({ name, onOpenResume }) => {
               }}
             >
               <span>📄</span>
-              <span>VIEW HOLOGRAPHIC CV</span>
+              <span>View Resume / CV</span>
             </motion.button>
           </motion.div>
         )}

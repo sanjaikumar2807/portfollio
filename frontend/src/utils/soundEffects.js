@@ -4,7 +4,8 @@
 class SoundFX {
   constructor() {
     this.ctx = null;
-    this.muted = localStorage.getItem("audio_muted") === "true";
+    // Default to muted so recruiters/HR in office environments aren't startled by audio.
+    this.muted = localStorage.getItem("audio_muted") !== "false";
   }
 
   init() {

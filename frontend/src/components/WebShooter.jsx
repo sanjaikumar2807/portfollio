@@ -103,16 +103,14 @@ export default function WebShooter() {
       }
     }
 
-    const handleClick = (e) => {
-      // Avoid triggering when clicking interactive inputs or buttons directly
-      const tag = e.target.tagName.toLowerCase();
-      if (tag === "input" || tag === "textarea" || tag === "select") return;
-      
-      webs.push(new CyberWeb(e.clientX, e.clientY));
-      sounds.playWebSling();
-    };
+    let isRunning = false;
 
-    window.addEventListener("pointerdown", handleClick);
+    const startLoop = () => {
+      if (!isRunning) {
+        isRunning = true;
+        animId = requestAnimationFrame(animate);
+      }
+    };
 
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -123,9 +121,25 @@ export default function WebShooter() {
           webs.splice(i, 1);
         }
       }
-      animId = requestAnimationFrame(animate);
+      if (webs.length > 0) {
+        animId = requestAnimationFrame(animate);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        isRunning = false;
+      }
     };
-    animate();
+
+    const handleClick = (e) => {
+      // Avoid triggering when clicking interactive inputs or buttons directly
+      const tag = e.target.tagName?.toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select" || tag === "button" || tag === "a") return;
+      
+      webs.push(new CyberWeb(e.clientX, e.clientY));
+      sounds.playWebSling?.();
+      startLoop();
+    };
+
+    window.addEventListener("pointerdown", handleClick, { passive: true });
 
     return () => {
       window.removeEventListener("resize", resize);

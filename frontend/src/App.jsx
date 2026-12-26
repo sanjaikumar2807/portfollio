@@ -9,13 +9,23 @@ import SectionTitle from "./components/SectionTitle";
 import SkillOrb from "./components/SkillOrb";
 import ProjectCard from "./components/ProjectCard";
 import Skills3DOrbit from "./components/Skills3DOrbit";
-import WebShooter from "./components/WebShooter";
 import TerminalModal from "./components/TerminalModal";
 import ContactSection from "./components/ContactSection";
 import ResumeModal from "./components/ResumeModal";
+import ProjectModal from "./components/ProjectModal";
+import HighlightsSection from "./components/HighlightsSection";
+import RecruiterSummaryBanner from "./components/RecruiterSummaryBanner";
 import { sounds } from "./utils/soundEffects";
+import {
+  aboutLeftVariants,
+  aboutRightVariants,
+  eduCardVariants,
+  statBadgeVariants,
+  footerVariants,
+  VIEWPORT_ONCE,
+} from "./utils/animations";
 
-const API_BASE = "http://127.0.0.1:8000/api";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api";
 
 const DEFAULT_PROFILE = {
   name: "SANJAIKUMAR S",
@@ -48,17 +58,51 @@ const DEFAULT_EDUCATION = [
   }
 ];
 
+const DEFAULT_SKILLS = [
+  { name: "Python", category: "Backend", proficiency: 85 },
+  { name: "JavaScript", category: "Frontend", proficiency: 85 },
+  { name: "React.js", category: "Frontend", proficiency: 80 },
+  { name: "Django", category: "Backend", proficiency: 75 },
+  { name: "MySQL", category: "Database", proficiency: 80 },
+  { name: "HTML5", category: "Frontend", proficiency: 92 },
+  { name: "CSS3", category: "Frontend", proficiency: 88 },
+  { name: "Tailwind CSS", category: "Framework", proficiency: 82 },
+  { name: "Git & GitHub", category: "Tools", proficiency: 80 },
+];
+
 const DEFAULT_PROJECTS = [
   {
     title: "MyBusstand — Real-Time Bus Tracking Web App",
+    role: "Lead Frontend & Logic Developer",
+    date: "2024",
     description: "Developed a web application that helps users in villages and towns track real-time bus arrival information. Designed a user-friendly, responsive interface and implemented live bus route tracking to reduce commuter waiting time.",
+    problem: "Commuters in towns and rural areas lacked reliable visibility into bus arrival times, causing long, unpredictable waits at stops.",
+    solution: "Built a mobile-first, responsive web interface with live route lookup and estimated arrival tracking tailored for low-bandwidth commuter use.",
+    impact: "Simplified daily transit planning for regional commuters with an intuitive, zero-install browser experience.",
+    architecture: [
+      { layer: "Responsive UI", detail: "Mobile-first HTML5 & CSS3 commuter interface" },
+      { layer: "Route Engine", detail: "JavaScript state & live schedule/route matching" },
+      { layer: "Transit View", detail: "Real-time stop arrival ETA & route status display" },
+    ],
     technologies: "HTML, CSS, JavaScript",
+    github: "https://github.com/sanjaikumar2807",
     link: "",
   },
   {
     title: "Bank Challan Filling Machine — Hackathon Project",
+    role: "Hackathon Team Lead & Backend Developer",
+    date: "2026",
     description: "Built an automated system to digitally fill bank challans, reducing manual effort and human error. Led a team during the hackathon, managing task distribution and delivering a working prototype within the deadline.",
+    problem: "Manual paper bank challan filling is slow, repetitive, and prone to handwriting or calculation mistakes.",
+    solution: "Engineered a guided digital form and automated challan-generation workflow using Python, HTML, and CSS, coordinating a multi-person team under hackathon time constraints.",
+    impact: "Delivered a working end-to-end prototype within the hackathon deadline, cutting entry errors and speeding up form generation.",
+    architecture: [
+      { layer: "Input UI", detail: "Clean HTML/CSS form with client-side field validation" },
+      { layer: "Python Core", detail: "Automated formatting, calculation & challan generation" },
+      { layer: "Print / Export", detail: "Structured, ready-to-submit digital challan output" },
+    ],
     technologies: "Python, HTML, CSS",
+    github: "https://github.com/sanjaikumar2807",
     link: "https://agent-6a9852bffa2c504e9398e396--bankchallann.netlify.app",
   }
 ];
@@ -66,10 +110,11 @@ const DEFAULT_PROJECTS = [
 function App() {
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
   const [projects, setProjects] = useState(DEFAULT_PROJECTS);
-  const [skills, setSkills] = useState([]);
+  const [skills, setSkills] = useState(DEFAULT_SKILLS);
   const [education, setEducation] = useState(DEFAULT_EDUCATION);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [recruiterMode, setRecruiterMode] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -91,13 +136,25 @@ function App() {
     fetchData();
   }, []);
 
+  const progressBarRef = React.useRef(null);
+
   useEffect(() => {
+    let ticking = false;
     const onScroll = () => {
-      const el = document.documentElement;
-      const progress = (el.scrollTop / (el.scrollHeight - el.clientHeight)) * 100;
-      setScrollProgress(progress);
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const el = document.documentElement;
+          const total = el.scrollHeight - el.clientHeight;
+          const progress = total > 0 ? (el.scrollTop / total) * 100 : 0;
+          if (progressBarRef.current) {
+            progressBarRef.current.style.width = `${progress}%`;
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
     };
-    window.addEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -107,54 +164,75 @@ function App() {
         position: "relative",
         minHeight: "100vh",
         color: "white",
-        backgroundImage: "url(/spiderman_bg.jpg)",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundAttachment: "fixed",
+        backgroundColor: "#030507",
       }}
     >
+      {/* Modern Engineering Grid & Subtle Ambient Gradient */}
       <div
         style={{
           position: "fixed",
           inset: 0,
-          background: "radial-gradient(ellipse at top, rgba(13, 22, 38, 0.82) 0%, rgba(3, 5, 7, 0.94) 80%)",
+          backgroundImage:
+            "linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px)",
+          backgroundSize: "48px 48px",
+          zIndex: 0,
+          pointerEvents: "none",
+        }}
+      />
+      <div
+        style={{
+          position: "fixed",
+          inset: 0,
+          background:
+            "radial-gradient(ellipse at top, rgba(13, 24, 44, 0.72) 0%, rgba(3, 5, 7, 0.96) 75%)",
           zIndex: 0,
           pointerEvents: "none",
         }}
       />
 
-      {/* Spider-Man Cyber Web-Shooter Interactive Particles */}
-      <WebShooter />
+      {/* Zero-Overhead Scroll Progress Bar */}
+      <div ref={progressBarRef} className="scroll-progress" style={{ width: "0%" }} />
 
-      {/* Scroll progress */}
-      <div className="scroll-progress" style={{ width: `${scrollProgress}%` }} />
+      {/* Custom Cursor (disabled in Recruiter Mode) */}
+      {!recruiterMode && <Cursor />}
 
-      {/* Custom Cursor */}
-      <Cursor />
-
-      {/* 3D Scene */}
-      <Scene3D />
+      {/* 3D Scene (disabled in Recruiter Mode) */}
+      {!recruiterMode && <Scene3D />}
 
       {/* Top Navbar */}
-      <NavBar name={profile.name} onOpenResume={() => setIsResumeOpen(true)} />
+      <NavBar
+        name={profile.name}
+        onOpenResume={() => setIsResumeOpen(true)}
+        recruiterMode={recruiterMode}
+        onToggleRecruiterMode={() => setRecruiterMode((prev) => !prev)}
+      />
+
+      {/* Recruiter Quick-View Executive Summary */}
+      {recruiterMode && (
+        <RecruiterSummaryBanner
+          profile={profile}
+          onOpenResume={() => setIsResumeOpen(true)}
+          onDisable={() => setRecruiterMode(false)}
+        />
+      )}
 
       {/* Hero Section */}
       <HeroSection profile={profile} />
 
       {/* ===== ABOUT + EDUCATION ===== */}
-      <section id="about" style={{ position: "relative", zIndex: 1, padding: "clamp(70px, 10vw, 120px) clamp(16px, 4vw, 24px)", maxWidth: "1100px", margin: "0 auto" }}>
+      <section id="about" className="portfolio-section">
         <SectionTitle number="01" title="About Me" subtitle="The Person Behind the Code" />
 
         <div className="responsive-grid-2">
-          {/* About Card */}
+          {/* About Card — curtain split from left */}
           <motion.div
             className="about-card"
-            initial={{ opacity: 0, x: -60 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.9, ease: [0.215, 0.61, 0.355, 1] }}
+            variants={aboutLeftVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "24px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "16px" }}>
               <div
                 style={{
                   width: "10px",
@@ -170,11 +248,11 @@ function App() {
               </span>
             </div>
 
-            <p style={{ color: "rgba(255,255,255,0.75)", lineHeight: 1.85, fontSize: "0.95rem", marginBottom: "32px" }}>
+            <p style={{ color: "rgba(255,255,255,0.75)", lineHeight: 1.7, fontSize: "0.95rem", marginBottom: "20px" }}>
               {profile.summary}
             </p>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "16px", marginBottom: "28px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "12px", marginBottom: "20px" }}>
               {[
                 { label: "Location", value: profile.location },
                 { label: "Email", value: profile.email, cyan: true },
@@ -216,16 +294,16 @@ function App() {
                 gap: "8px",
               }}
             >
-              <span>📄 VIEW HOLOGRAPHIC CV</span>
+              <span>📄 View ATS Resume / CV</span>
             </motion.button>
           </motion.div>
 
-          {/* Education & Stats */}
+          {/* Education & Stats — curtain split from right */}
           <motion.div
-            initial={{ opacity: 0, x: 60 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.9, ease: [0.215, 0.61, 0.355, 1] }}
+            variants={aboutRightVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE}
             style={{ display: "flex", flexDirection: "column", gap: "16px" }}
           >
             <h3 style={{ fontSize: "1rem", fontWeight: 800, color: "rgba(255,255,255,0.6)", textTransform: "uppercase", letterSpacing: "0.2em", marginBottom: "8px" }}>
@@ -235,10 +313,11 @@ function App() {
               <motion.div
                 key={i}
                 className="edu-card"
-                initial={{ opacity: 0, x: 40 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.15, duration: 0.7 }}
+                variants={eduCardVariants}
+                custom={i}
+                initial="hidden"
+                whileInView="visible"
+                viewport={VIEWPORT_ONCE}
               >
                 <h4 style={{ color: "white", fontWeight: 800, fontSize: "0.95rem", marginBottom: "4px" }}>{edu.institution}</h4>
                 <p style={{ color: "rgba(255,255,255,0.45)", fontSize: "0.82rem" }}>{edu.degree}</p>
@@ -253,14 +332,16 @@ function App() {
               {[
                 { value: `${projects.length || 2}+`, label: "Core Projects" },
                 { value: `${skills.length || 9}+`, label: "Tech Masteries" },
-              ].map(({ value, label }) => (
+              ].map(({ value, label }, i) => (
                 <motion.div
                   key={label}
                   className="stat-badge"
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  whileHover={{ scale: 1.05 }}
+                  variants={statBadgeVariants}
+                  custom={i}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={VIEWPORT_ONCE}
+                  whileHover={{ scale: 1.08, y: -4 }}
                 >
                   <span className="stat-value">{value}</span>
                   <span className="stat-label">{label}</span>
@@ -271,10 +352,13 @@ function App() {
         </div>
       </section>
 
+      {/* ===== LEADERSHIP & IMPACT ===== */}
+      <HighlightsSection />
+
       {/* ===== SKILLS (3D ORBIT + BADGES) ===== */}
-      <section id="skills" style={{ position: "relative", zIndex: 1, padding: "clamp(70px, 10vw, 120px) clamp(16px, 4vw, 24px)", maxWidth: "1100px", margin: "0 auto" }}>
-        <SectionTitle number="02" title="Technical Skills" subtitle="Skills & 3D Constellation" />
-        <Skills3DOrbit />
+      <section id="skills" className="portfolio-section">
+        <SectionTitle number="03" title="Technical Skills" subtitle="Core Stack &amp; Proficiencies" />
+        {!recruiterMode && <Skills3DOrbit />}
         <div
           style={{
             display: "grid",
@@ -289,11 +373,17 @@ function App() {
       </section>
 
       {/* ===== FEATURED WORK ===== */}
-      <section id="projects" style={{ position: "relative", zIndex: 1, padding: "clamp(70px, 10vw, 120px) clamp(16px, 4vw, 24px)", maxWidth: "1100px", margin: "0 auto" }}>
-        <SectionTitle number="03" title="Projects" subtitle="Engineered Systems & Applications" />
+      <section id="projects" className="portfolio-section">
+        <SectionTitle number="04" title="Projects" subtitle="Engineered Systems &amp; Case Studies" />
         <div className="responsive-projects-grid">
           {projects.map((proj, i) => (
-            <ProjectCard key={i} project={proj} index={i} />
+            <ProjectCard
+              key={i}
+              project={proj}
+              index={i}
+              recruiterMode={recruiterMode}
+              onSelect={(p) => setSelectedProject(p)}
+            />
           ))}
         </div>
       </section>
@@ -302,17 +392,35 @@ function App() {
       <ContactSection profile={profile} />
 
       {/* ===== FOOTER ===== */}
-      <footer style={{ position: "relative", zIndex: 1, padding: "48px clamp(16px, 4vw, 24px) 80px", textAlign: "center" }}>
-        <div className="footer-line" style={{ marginBottom: "24px" }} />
-        <p style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.4)", letterSpacing: "0.2em", textTransform: "uppercase" }}>
-          © {new Date().getFullYear()} {profile.name} • Fullstack & AI Systems • Crafted with Antigravity
-        </p>
+      <footer style={{ position: "relative", zIndex: 1, padding: "36px clamp(16px, 4vw, 24px) calc(60px + var(--sab))", textAlign: "center" }}>
+        <motion.div
+          variants={footerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT_ONCE}
+        >
+          <div className="footer-line" style={{ marginBottom: "24px" }} />
+          <p style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.45)", letterSpacing: "0.18em", textTransform: "uppercase" }}>
+            © {new Date().getFullYear()} {profile.name} • Fullstack Web Developer • Python, React &amp; Django
+          </p>
+        </motion.div>
       </footer>
 
       {/* Interactive Developer CLI Terminal (Ctrl + K) */}
-      <TerminalModal profile={profile} projects={projects} skills={skills} />
+      <TerminalModal
+        profile={profile}
+        projects={projects}
+        skills={skills}
+        onOpenResume={() => setIsResumeOpen(true)}
+      />
 
-      {/* Holographic Resume Modal */}
+      {/* Project Case Study & Architecture Modal */}
+      <ProjectModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
+
+      {/* Printable ATS Resume Modal */}
       <ResumeModal
         isOpen={isResumeOpen}
         onClose={() => setIsResumeOpen(false)}

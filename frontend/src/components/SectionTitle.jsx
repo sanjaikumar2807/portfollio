@@ -1,32 +1,69 @@
-﻿import React from "react";
+import React from "react";
 import { motion } from "framer-motion";
+import {
+  sectionNumberVariants,
+  sectionSubtitleVariants,
+  sectionTitleVariants,
+  sectionUnderlineVariants,
+  VIEWPORT_ONCE,
+} from "../utils/animations";
 
 const SectionTitle = ({ number, title, subtitle }) => (
   <motion.div
-    initial={{ opacity: 0, y: 40 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true }}
-    transition={{ duration: 0.8, ease: [0.215, 0.61, 0.355, 1] }}
-    style={{ textAlign: "center", marginBottom: "clamp(36px, 6vw, 64px)" }}
+    initial="hidden"
+    whileInView="visible"
+    viewport={VIEWPORT_ONCE}
+    className="section-title-wrapper"
   >
+    {/* Section number — pops in with spring bounce */}
+    <motion.span
+      variants={sectionNumberVariants}
+      style={{
+        display: "inline-block",
+        fontSize: "clamp(0.6rem, 1.4vw, 0.68rem)",
+        fontWeight: 800,
+        color: "rgba(0, 243, 255, 0.45)",
+        letterSpacing: "0.35em",
+        textTransform: "uppercase",
+        marginBottom: "6px",
+        fontFamily: "'Outfit', monospace",
+      }}
+    >
+      {number}
+    </motion.span>
+
+    {/* Subtitle — expands letter-spacing */}
     <motion.p
-      initial={{ opacity: 0, letterSpacing: "0.4em" }}
-      whileInView={{ opacity: 1, letterSpacing: "0.25em" }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.8, delay: 0.1 }}
+      variants={sectionSubtitleVariants}
       style={{
         fontSize: "clamp(0.68rem, 1.6vw, 0.74rem)",
         fontWeight: 700,
-        letterSpacing: "clamp(0.18em, 1.2vw, 0.3em)",
         textTransform: "uppercase",
         color: "#00f3ff",
         marginBottom: "10px",
+        marginTop: "2px",
       }}
     >
-      {number} - {subtitle}
+      {subtitle}
     </motion.p>
-    <h2 className="section-title">{title}</h2>
-    <div className="section-underline" />
+
+    {/* Main title — rises with skew wipe */}
+    <div style={{ overflow: "hidden" }}>
+      <motion.h2
+        variants={sectionTitleVariants}
+        className="section-title"
+        style={{ transformOrigin: "bottom" }}
+      >
+        {title}
+      </motion.h2>
+    </div>
+
+    {/* Underline — scales in from left */}
+    <motion.div
+      variants={sectionUnderlineVariants}
+      className="section-underline"
+      style={{ transformOrigin: "left" }}
+    />
   </motion.div>
 );
 

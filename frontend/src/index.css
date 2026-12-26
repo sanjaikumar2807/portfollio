@@ -10,18 +10,59 @@
   --gold: #f59e0b;
   --bg: #030507;
   --card-bg: rgba(8, 10, 18, 0.8);
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
 }
 
-* { cursor: none; }
+* { box-sizing: border-box; }
+body.custom-cursor-active,
+body.custom-cursor-active * { cursor: none; }
 
-body {
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-resume, #printable-resume * {
+    visibility: visible;
+  }
+  #printable-resume {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #ffffff !important;
+    color: #111827 !important;
+    padding: 20px !important;
+    box-shadow: none !important;
+  }
+}
+
+html, body {
   margin: 0;
   padding: 0;
   background-color: var(--bg);
   color: white;
   font-family: 'Space Grotesk', 'Inter', sans-serif;
   overflow-x: hidden;
-  scroll-behavior: smooth;
+  width: 100%;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent unwanted iOS Safari viewport auto-zoom */
+input, textarea, select {
+  font-size: 16px !important;
 }
 
 /* ===== SCROLLBAR ===== */
@@ -72,7 +113,8 @@ body {
   height: 2px;
   background: linear-gradient(90deg, var(--cyan), var(--purple), var(--red));
   z-index: 2000;
-  transition: width 0.08s linear;
+  /* transition removed — rAF handles updates, transition causes extra paint frames */
+  will-change: width;
 }
 
 /* ===== HERO ===== */
@@ -215,6 +257,9 @@ body {
   letter-spacing: -0.025em;
   line-height: 1;
   margin: 0;
+  transform-origin: bottom;
+  /* perspective for skewY wipe animation */
+  perspective: 800px;
 }
 .section-underline {
   width: 56px;
@@ -222,6 +267,7 @@ body {
   background: linear-gradient(90deg, var(--cyan), var(--purple));
   margin: 14px auto 0;
   border-radius: 2px;
+  transform-origin: left;
 }
 
 /* ===== SKILL ORBS ===== */
@@ -232,7 +278,9 @@ body {
   border: 1px solid rgba(255,255,255,0.07);
   border-radius: 16px;
   overflow: hidden;
-  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+  transition: transform 0.3s, border-color 0.3s;
+  /* box-shadow removed from transition — compositor-unfriendly during scroll */
+  will-change: transform;
 }
 .skill-orb::before {
   content: '';
@@ -272,13 +320,15 @@ body {
 .project-card {
   position: relative;
   background: rgba(8, 10, 20, 0.85);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255,255,255,0.07);
   border-radius: clamp(16px, 3vw, 24px);
   padding: clamp(20px, 4vw, 40px);
   overflow: hidden;
-  transition: box-shadow 0.3s;
+  transition: border-color 0.3s;
+  will-change: transform;
+  /* blur reduced 24→10px, box-shadow removed from transition for scroll smoothness */
 }
 .project-card:hover {
   box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 60px rgba(0,243,255,0.07);
@@ -357,14 +407,16 @@ body {
 /* ===== ABOUT CARD ===== */
 .about-card {
   background: rgba(8, 10, 20, 0.75);
-  backdrop-filter: blur(32px);
-  -webkit-backdrop-filter: blur(32px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255,255,255,0.07);
   border-radius: clamp(16px, 3vw, 24px);
   padding: clamp(22px, 4vw, 44px);
   position: relative;
   overflow: hidden;
-  transition: border-color 0.5s, box-shadow 0.5s;
+  transition: border-color 0.4s;
+  will-change: transform;
+  /* blur reduced 32→12px; box-shadow removed from transition — heavy on scroll */
 }
 .about-card::before {
   content: '';
@@ -388,7 +440,9 @@ body {
   border: 1px solid rgba(255,255,255,0.055);
   border-left: 3px solid var(--cyan);
   border-radius: 0 12px 12px 0;
-  transition: all 0.3s;
+  transition: transform 0.3s, background 0.3s;
+  will-change: transform;
+  /* 'all' transition replaced with specific props — avoids layout recalc */
 }
 .edu-card:hover {
   background: rgba(0,243,255,0.035);
@@ -438,11 +492,18 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 20px 24px;
+  padding: 14px 12px;
   background: rgba(255,255,255,0.03);
   border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 16px;
-  gap: 4px;
+  border-radius: 12px;
+  gap: 2px;
+}
+@media (min-width: 640px) {
+  .stat-badge {
+    padding: 20px 24px;
+    border-radius: 16px;
+    gap: 4px;
+  }
 }
 .stat-value {
   font-family: 'Outfit', sans-serif;
@@ -481,11 +542,61 @@ canvas { touch-action: none; }
   .cursor-dot, .cursor-ring { display: none !important; }
 }
 
+/* ===== ADAPTIVE HERO SECTION (Zero Excess Void on Android/iOS) ===== */
+.hero-section {
+  position: relative;
+  min-height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(76px + var(--sat)) clamp(16px, 4vw, 48px) 24px;
+  overflow: hidden;
+  z-index: 1;
+}
+@media (min-width: 1024px) {
+  .hero-section {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: calc(84px + var(--sat)) clamp(20px, 5vw, 48px) 40px;
+  }
+}
+
+/* ===== ADAPTIVE PORTFOLIO SECTION (Mobile-First Compact Spacing) ===== */
+.portfolio-section {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px clamp(16px, 4vw, 24px);
+}
+@media (min-width: 640px) {
+  .portfolio-section {
+    padding: 48px clamp(16px, 4vw, 28px);
+  }
+}
+@media (min-width: 1024px) {
+  .portfolio-section {
+    padding: 72px clamp(20px, 4vw, 32px);
+  }
+}
+
+/* ===== SECTION TITLE WRAPPER ===== */
+.section-title-wrapper {
+  text-align: center;
+  margin-bottom: 24px;
+}
+@media (min-width: 768px) {
+  .section-title-wrapper {
+    margin-bottom: 44px;
+  }
+}
+
 /* ===== RESPONSIVE UTILITIES ===== */
 .responsive-grid-2 {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 28px;
+  gap: 20px;
 }
 @media (min-width: 900px) {
   .responsive-grid-2 {
@@ -497,24 +608,24 @@ canvas { touch-action: none; }
 .responsive-contact-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 32px;
+  gap: 20px;
 }
 @media (min-width: 900px) {
   .responsive-contact-grid {
     grid-template-columns: 1fr 1.3fr;
-    gap: 40px;
+    gap: 36px;
   }
 }
 
 .responsive-projects-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 24px;
+  gap: 20px;
 }
 @media (min-width: 640px) {
   .responsive-projects-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-    gap: 28px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 24px;
   }
 }
 

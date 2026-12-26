@@ -25,7 +25,7 @@ export default function ResumeModal({ isOpen, onClose, profile, skills, projects
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          padding: "20px",
+          padding: "clamp(10px, 3vw, 20px)",
         }}
         onClick={(e) => {
           if (e.target === e.currentTarget) {
@@ -42,7 +42,7 @@ export default function ResumeModal({ isOpen, onClose, profile, skills, projects
           style={{
             width: "100%",
             maxWidth: "820px",
-            maxHeight: "90vh",
+            maxHeight: "clamp(450px, 90dvh, 850px)",
             background: "#070c14",
             border: "1px solid rgba(0, 243, 255, 0.4)",
             borderRadius: "16px",
@@ -56,7 +56,7 @@ export default function ResumeModal({ isOpen, onClose, profile, skills, projects
           {/* Header Action Bar */}
           <div
             style={{
-              padding: "16px 24px",
+              padding: "14px clamp(14px, 3vw, 24px)",
               background: "rgba(0, 243, 255, 0.06)",
               borderBottom: "1px solid rgba(0, 243, 255, 0.2)",
               display: "flex",
@@ -108,64 +108,67 @@ export default function ResumeModal({ isOpen, onClose, profile, skills, projects
             </div>
           </div>
 
-          {/* Resume Printable Body */}
+          {/* Resume Printable Body (Clean ATS-Friendly White-Paper Sheet) */}
           <div
+            id="printable-resume"
             style={{
               flex: 1,
               overflowY: "auto",
               padding: "clamp(20px, 4vw, 36px) clamp(16px, 4vw, 40px)",
               display: "flex",
               flexDirection: "column",
-              gap: "24px",
+              gap: "22px",
               fontFamily: "'Space Grotesk', sans-serif",
+              background: "#ffffff",
+              color: "#111827",
             }}
           >
             {/* Top Identity */}
-            <div style={{ borderBottom: "1px solid rgba(255,255,255,0.1)", paddingBottom: "18px" }}>
-              <h1 style={{ fontSize: "clamp(1.5rem, 5vw, 2.2rem)", fontWeight: 900, letterSpacing: "-0.02em", margin: "0 0 6px 0", color: "#00f3ff" }}>
+            <div style={{ borderBottom: "2px solid #e5e7eb", paddingBottom: "16px" }}>
+              <h1 style={{ fontSize: "clamp(1.5rem, 5vw, 2.1rem)", fontWeight: 900, letterSpacing: "-0.02em", margin: "0 0 4px 0", color: "#0f172a" }}>
                 {profile?.name || "SANJAIKUMAR S"}
               </h1>
-              <p style={{ fontSize: "1rem", color: "rgba(255,255,255,0.7)", margin: "0 0 12px 0" }}>
-                Aspiring Fullstack Web Developer & Python Enthusiast
+              <p style={{ fontSize: "0.98rem", fontWeight: 600, color: "#0284c7", margin: "0 0 10px 0" }}>
+                Fullstack Web Developer • Python, React &amp; Django
               </p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", fontSize: "0.82rem", color: "rgba(255,255,255,0.6)" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "14px", fontSize: "0.82rem", color: "#4b5563" }}>
                 <span>📍 {profile?.location || "Ramapuram, Tamil Nadu"}</span>
                 <span>✉️ {profile?.email || "sanjaikumar1135@gmail.com"}</span>
                 <span>📞 {profile?.phone || "+91 8015501005"}</span>
-                {profile?.github && <span>🔗 <a href={profile.github} target="_blank" rel="noreferrer" style={{ color: "#00f3ff" }}>GitHub</a></span>}
-                {profile?.linkedin && <span>💼 <a href={profile.linkedin} target="_blank" rel="noreferrer" style={{ color: "#00f3ff" }}>LinkedIn</a></span>}
+                {profile?.github && <span>🔗 <a href={profile.github} target="_blank" rel="noreferrer" style={{ color: "#0284c7", fontWeight: 600 }}>GitHub</a></span>}
+                {profile?.linkedin && <span>💼 <a href={profile.linkedin} target="_blank" rel="noreferrer" style={{ color: "#0284c7", fontWeight: 600 }}>LinkedIn</a></span>}
               </div>
             </div>
 
             {/* Summary */}
             <div>
-              <h3 style={{ fontSize: "0.82rem", fontWeight: 800, color: "#00f3ff", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: "8px" }}>
+              <h3 style={{ fontSize: "0.78rem", fontWeight: 800, color: "#0284c7", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: "6px" }}>
                 Professional Summary
               </h3>
-              <p style={{ fontSize: "0.92rem", lineHeight: 1.7, color: "rgba(255,255,255,0.8)", margin: 0 }}>
-                {profile?.summary || "Aspiring web developer with a strong foundation in Python, HTML, CSS, JavaScript, and MySQL, focused on building practical, user-friendly web applications. Experienced in end-to-end project development through personal and hackathon projects."}
+              <p style={{ fontSize: "0.9rem", lineHeight: 1.65, color: "#374151", margin: 0 }}>
+                {profile?.summary}
               </p>
             </div>
 
             {/* Core Skills */}
             <div>
-              <h3 style={{ fontSize: "0.82rem", fontWeight: 800, color: "#00f3ff", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: "12px" }}>
-                Technical Core
+              <h3 style={{ fontSize: "0.78rem", fontWeight: 800, color: "#0284c7", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: "10px" }}>
+                Technical Skills
               </h3>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-                {[
-                  "Python", "JavaScript (ES6+)", "React.js", "MySQL", "HTML5 & CSS3",
-                  "TailwindCSS", "Three.js", "Django REST Framework", "Git & GitHub", "REST APIs"
-                ].map((sk) => (
+                {(skills && skills.length > 0
+                  ? skills.map((s) => s.name)
+                  : ["Python", "JavaScript (ES6+)", "React.js", "Django", "MySQL", "HTML5", "CSS3", "Tailwind CSS", "Git & GitHub"]
+                ).map((sk) => (
                   <span
                     key={sk}
                     style={{
-                      background: "rgba(0, 243, 255, 0.08)",
-                      border: "1px solid rgba(0, 243, 255, 0.25)",
+                      background: "#f1f5f9",
+                      border: "1px solid #cbd5e1",
                       padding: "4px 12px",
                       borderRadius: "9999px",
-                      fontSize: "0.8rem",
-                      color: "white",
+                      fontSize: "0.78rem",
+                      color: "#0f172a",
                       fontWeight: 600,
                     }}
                   >
@@ -177,50 +180,41 @@ export default function ResumeModal({ isOpen, onClose, profile, skills, projects
 
             {/* Featured Projects */}
             <div>
-              <h3 style={{ fontSize: "0.82rem", fontWeight: 800, color: "#00f3ff", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: "14px" }}>
-                Featured Engineering Projects
+              <h3 style={{ fontSize: "0.78rem", fontWeight: 800, color: "#0284c7", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: "12px" }}>
+                Key Engineering Projects
               </h3>
-              <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                <div style={{ background: "rgba(255,255,255,0.03)", padding: "16px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.08)" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontWeight: 800, fontSize: "0.95rem", color: "#00f3ff" }}>Real-time Bus Tracking Platform</span>
-                    <span style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.4)" }}>Hackathon Project</span>
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                {(projects && projects.length > 0 ? projects : []).map((proj, idx) => (
+                  <div key={idx} style={{ background: "#f8fafc", padding: "14px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px", marginBottom: "4px" }}>
+                      <span style={{ fontWeight: 800, fontSize: "0.94rem", color: "#0f172a" }}>{proj.title}</span>
+                      <span style={{ fontSize: "0.74rem", color: "#64748b", fontWeight: 600 }}>{proj.role || proj.date || "Project"}</span>
+                    </div>
+                    <p style={{ fontSize: "0.84rem", color: "#374151", margin: "0 0 6px 0", lineHeight: 1.55 }}>
+                      {proj.description}
+                    </p>
+                    <div style={{ fontSize: "0.75rem", color: "#0284c7", fontWeight: 600 }}>Tech: {proj.technologies}</div>
                   </div>
-                  <p style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.75)", margin: "0 0 8px 0", lineHeight: 1.6 }}>
-                    Architected an end-to-end tracking system connecting commuter web clients with real-time transit telemetry, route navigation, and arrival forecasting.
-                  </p>
-                  <div style={{ fontSize: "0.75rem", color: "rgba(0,243,255,0.7)" }}>Tech: Python, WebSockets, JavaScript, Leaflet/Maps, API integration</div>
-                </div>
-
-                <div style={{ background: "rgba(255,255,255,0.03)", padding: "16px", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.08)" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                    <span style={{ fontWeight: 800, fontSize: "0.95rem", color: "#00f3ff" }}>Automated Bank Challan System</span>
-                    <span style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.4)" }}>Financial Utility</span>
-                  </div>
-                  <p style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.75)", margin: "0 0 8px 0", lineHeight: 1.6 }}>
-                    Designed an automated digital slip generation system reducing physical waiting times and validating transactions with relational integrity.
-                  </p>
-                  <div style={{ fontSize: "0.75rem", color: "rgba(0,243,255,0.7)" }}>Tech: Python, MySQL, HTML/CSS/JS, Transaction Security</div>
-                </div>
+                ))}
               </div>
             </div>
 
             {/* Education */}
             {education && education.length > 0 && (
               <div>
-                <h3 style={{ fontSize: "0.82rem", fontWeight: 800, color: "#00f3ff", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: "12px" }}>
-                  Academic Credentials
+                <h3 style={{ fontSize: "0.78rem", fontWeight: 800, color: "#0284c7", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: "10px" }}>
+                  Education
                 </h3>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                   {education.map((edu, idx) => (
-                    <div key={idx} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.88rem" }}>
+                    <div key={idx} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.86rem" }}>
                       <div>
-                        <div style={{ fontWeight: 700 }}>{edu.degree}</div>
-                        <div style={{ fontSize: "0.78rem", color: "rgba(255,255,255,0.5)" }}>{edu.institution}</div>
+                        <div style={{ fontWeight: 700, color: "#0f172a" }}>{edu.degree}</div>
+                        <div style={{ fontSize: "0.78rem", color: "#64748b" }}>{edu.institution}</div>
                       </div>
                       <div style={{ textAlign: "right" }}>
-                        <div style={{ color: "#00f3ff", fontWeight: 700 }}>{edu.cgpa ? `CGPA: ${edu.cgpa}` : ""}</div>
-                        <div style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.4)" }}>{edu.year}</div>
+                        <div style={{ color: "#0284c7", fontWeight: 700 }}>{edu.cgpa ? `CGPA / Score: ${edu.cgpa}` : ""}</div>
+                        <div style={{ fontSize: "0.75rem", color: "#64748b" }}>{edu.year}</div>
                       </div>
                     </div>
                   ))}
