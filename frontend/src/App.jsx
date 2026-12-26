@@ -86,7 +86,7 @@ const DEFAULT_PROJECTS = [
     ],
     technologies: "HTML, CSS, JavaScript",
     github: "https://github.com/sanjaikumar2807",
-    link: "",
+    link: "https://mybusstand.onrender.com",
   },
   {
     title: "Bank Challan Filling Machine — Hackathon Project",
@@ -103,7 +103,7 @@ const DEFAULT_PROJECTS = [
     ],
     technologies: "Python, HTML, CSS",
     github: "https://github.com/sanjaikumar2807",
-    link: "https://agent-6a9852bffa2c504e9398e396--bankchallann.netlify.app",
+    link: "https://bankchallandigit.onrender.com/",
   }
 ];
 
@@ -126,7 +126,19 @@ function App() {
           axios.get(`${API_BASE}/education/`),
         ]);
         if (pRes.data && !pRes.data.error) setProfile(pRes.data);
-        if (prRes.data && prRes.data.length > 0) setProjects(prRes.data);
+        if (prRes.data && prRes.data.length > 0) {
+          setProjects(
+            prRes.data.map((proj, idx) => {
+              const fallback = DEFAULT_PROJECTS[idx] || {};
+              return {
+                ...fallback,
+                ...proj,
+                link: proj.link || fallback.link,
+                github: proj.github || fallback.github,
+              };
+            })
+          );
+        }
         if (sRes.data && sRes.data.length > 0) setSkills(sRes.data);
         if (eRes.data && eRes.data.length > 0) setEducation(eRes.data);
       } catch (err) {
